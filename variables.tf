@@ -37,11 +37,18 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.sentinel_alert_rule_threat_intelligences : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.log_analytics_workspace_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.sentinel_alert_rule_threat_intelligences : (
         can(regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$", v.alert_rule_template_guid))
       )
     ])
     error_message = "must be a valid UUID"
   }
-  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
